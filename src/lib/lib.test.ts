@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, isISO, mondayOf, weekRange } from './dates'
-import { parseBackup, searchEntries, type Entries } from './entries'
+import { parseEntry, searchEntries, type Entries } from './entries'
 import { closedWeeks, excerpt, summarize, weekStory } from './summary'
 
 const e = (text: string, score: number | null = null, moods: Entries[string]['moods'] = []) => ({
@@ -62,13 +62,11 @@ describe('resumen', () => {
   it('recorta sin partir palabras', () => expect(excerpt('hola mundo cruel', 12)).toBe('hola mundo…'))
 })
 
-describe('respaldo', () => {
-  it('descarta datos inválidos', () => {
-    const json = JSON.stringify({
-      entries: { '2026-12-10': { text: 'ok', score: 99, moods: ['Calma', 'x'] }, mala: { text: 'no' } },
+describe('datos de la nube', () => {
+  it('descarta valores inválidos', () => {
+    expect(parseEntry({ text: 'ok', score: 99, moods: ['Calma', 'x'] })).toMatchObject({
+      text: 'ok', score: null, moods: ['Calma'],
     })
-    expect(parseBackup(json)).toMatchObject({ '2026-12-10': { text: 'ok', score: null, moods: ['Calma'] } })
-    expect(Object.keys(parseBackup(json))).toHaveLength(1)
   })
-  it('falla con otro formato', () => expect(() => parseBackup('[]')).toThrow())
+  it('ignora un día vacío', () => expect(parseEntry({ text: ' ', score: null, moods: [] })).toBeNull())
 })

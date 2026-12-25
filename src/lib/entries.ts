@@ -1,4 +1,4 @@
-import { isISO, longDate, type ISODate } from './dates'
+import { longDate, type ISODate } from './dates'
 import { MOODS, type Mood } from './score'
 
 export interface Entry {
@@ -30,7 +30,7 @@ export const searchEntries = (entries: Entries, query: string): ISODate[] => {
   })
 }
 
-/** Valida un día que viene de fuera (respaldo o nube); null si está vacío. */
+/** Valida un día que viene de la nube; null si está vacío. */
 export const parseEntry = (v: Partial<Record<keyof Entry, unknown>>): Entry | null => {
   const entry: Entry = {
     text: typeof v.text === 'string' ? v.text : '',
@@ -42,18 +42,4 @@ export const parseEntry = (v: Partial<Record<keyof Entry, unknown>>): Entry | nu
     updatedAt: typeof v.updatedAt === 'number' ? v.updatedAt : Date.now(),
   }
   return isEmpty(entry) ? null : entry
-}
-
-/** Lee un respaldo exportado. Lanza un error si el archivo no sirve. */
-export const parseBackup = (json: string): Entries => {
-  const data: unknown = JSON.parse(json)
-  const raw = (data as { entries?: unknown } | null)?.entries
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Formato inválido')
-  const result: Entries = {}
-  for (const [date, value] of Object.entries(raw)) {
-    if (!isISO(date) || !value || typeof value !== 'object') continue
-    const entry = parseEntry(value)
-    if (entry) result[date] = entry
-  }
-  return result
 }

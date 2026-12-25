@@ -21,7 +21,6 @@ interface State {
   setTheme: (theme: Theme) => void
   updateEntry: (date: ISODate, patch: Partial<Omit<Entry, 'updatedAt'>>) => void
   removeEntry: (date: ISODate) => void
-  importEntries: (entries: Entries) => void
   clearEntries: () => void
   markWeekSeen: (monday: ISODate) => void
   /** Vacía los datos locales sin borrarlos de la nube. */
@@ -60,11 +59,6 @@ export const useStore = create<State>()(
         }),
       removeEntry: (date) =>
         set(({ entries, dirty }) => ({ entries: without(entries, date), dirty: mark(dirty, [date]) })),
-      importEntries: (incoming) =>
-        set(({ entries, dirty }) => ({
-          entries: { ...entries, ...incoming },
-          dirty: mark(dirty, Object.keys(incoming)),
-        })),
       clearEntries: () =>
         set(({ entries, dirty }) => ({
           entries: {},
