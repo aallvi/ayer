@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { CalendarIcon, GearIcon, PenIcon, UserIcon } from './components/icons'
 import { useTheme } from './hooks'
 import CalendarPage from './pages/CalendarPage'
@@ -7,6 +7,7 @@ import DayPage from './pages/DayPage'
 import ProfilePage from './pages/ProfilePage'
 import SettingsPage from './pages/SettingsPage'
 import WeekPage from './pages/WeekPage'
+import { loginReturn } from './sync'
 
 const TABS = [
   { to: '/', label: 'Perfil', Icon: UserIcon },
@@ -18,6 +19,11 @@ const TABS = [
 export default function App() {
   useTheme()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  useEffect(() => {
+    void loginReturn.then((returned) => returned && navigate('/', { replace: true }))
+    // Solo al abrir la app.
+  }, [])
   const section = pathname.split('/')[1]
   useEffect(() => {
     window.scrollTo(0, 0)

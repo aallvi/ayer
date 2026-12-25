@@ -5,6 +5,9 @@ import { parseEntry, type Entries } from './lib/entries'
 import { datesToPush, mergeSynced } from './lib/merge'
 import { useStore } from './store'
 
+// Supabase solo permite volver a /ajustes; al terminar, App lleva al perfil.
+const returning = /[?&](code|error)=/.test(window.location.search)
+
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
@@ -12,17 +15,22 @@ const supabase = createClient(
 )
 
 interface SyncState {
+  /** Ya se sabe si hay sesión. */
+  ready: boolean
   email: string | null
+  /** Foto de la cuenta de Google. */
+  photo: string | null
   status: 'idle' | 'syncing' | 'error'
   /** Google devolvió un error o el usuario canceló. */
   loginFailed: boolean
 }
 export const useSync = create<SyncState>(() => ({
-  email: null, status: 'idle', loginFailed: false,
+  ready: false, email: null, photo: null, status: 'idle', loginFailed: false,
 }))
 
 const PAGE = 500
 let userId: string | null = null
+let googleName = ''
 
 const fetchEntries = async (dates: ISODate[] | null): Promise<Entries> => {
   const result: Entries = {}
@@ -43,7 +51,8 @@ const syncProfile = async (uid: string) => {
     .from('profiles').select('name,last_seen_week').maybeSingle().throwOnError()
   const { name, nameDirty, lastSeenWeek } = useStore.getState()
   const next = {
-    name: nameDirty ? name : (remote?.name ?? name),
+    // La primera vez, sin nombre escrito, usa el de Google.
+    name: nameDirty ? name : (remote?.name ?? (name || googleName)),
     last_seen_week: [lastSeenWeek, remote?.last_seen_week].filter(Boolean).sort().at(-1) ?? null,
   }
   if (next.name !== remote?.name || next.last_seen_week !== remote?.last_seen_week)
@@ -117,12 +126,19 @@ useStore.subscribe((s, prev) => {
 supabase.auth.onAuthStateChange((_event, session) => {
   const previous = userId
   userId = session?.user.id ?? null
-  useSync.setState({ email: session?.user.email ?? null })
+  const { full_name, avatar_url } = session?.user.user_metadata ?? {}
+  googleName = typeof full_name === 'string' ? full_name.slice(0, 40) : ''
+  useSync.setState({
+    email: session?.user.email ?? null,
+    photo: typeof avatar_url === 'string' ? avatar_url : null,
+  })
   // Fuera del callback: supabase-js se bloquea si se le llama desde aquí.
   if (userId && userId !== previous) setTimeout(() => void sync())
 })
-void supabase.auth.initialize().then(({ error }) => {
-  if (error) useSync.setState({ loginFailed: true })
+/** Se resuelve al leer la sesión; true si se acaba de volver de Google. */
+export const loginReturn = supabase.auth.initialize().then(({ error }) => {
+  useSync.setState({ ready: true, loginFailed: error !== null })
+  return returning
 })
 window.addEventListener('online', () => void sync())
 document.addEventListener('visibilitychange', () => {
@@ -130,7 +146,7 @@ document.addEventListener('visibilitychange', () => {
   if (userId) void sync(document.visibilityState === 'visible')
 })
 
-/** Lleva a Google y vuelve a Ajustes; la primera vez la cuenta se crea sola. */
+/** Lleva a Google y vuelve a la app; la primera vez la cuenta se crea sola. */
 export const signIn = async () => {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',

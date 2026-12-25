@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { Account } from '../components/Account'
+import { Avatar } from '../components/Avatar'
 import { DayLeaf } from '../components/DayLeaf'
 import { DayRow } from '../components/DayRow'
 import { ButtonLink, Section } from '../components/ui'
@@ -6,12 +8,14 @@ import { WeekBars } from '../components/WeekBars'
 import { useToday } from '../hooks'
 import { addDays, mondayOf, weekRange } from '../lib/dates'
 import { recentDates } from '../lib/entries'
-import { formatAverage, scoreStyle, scoreWord } from '../lib/score'
+import { formatAverage, scoreWord } from '../lib/score'
 import { closedWeeks, summarize } from '../lib/summary'
 import { useStore } from '../store'
+import { useSync } from '../sync'
 
 export default function ProfilePage() {
-  const { name, entries, lastSeenWeek } = useStore()
+  const { name, entries, lastSeenWeek, setName } = useStore()
+  const { ready, email, photo } = useSync()
   const today = useToday()
   const yesterday = addDays(today, -1)
   const recent = recentDates(entries)
@@ -25,24 +29,25 @@ export default function ProfilePage() {
   return (
     <div className="space-y-8">
       <header className="flex items-center gap-4">
-        <span
-          className="numeral grid size-14 shrink-0 place-items-center rounded-full text-3xl"
-          style={scoreStyle(week.average)}
-          aria-hidden="true"
-        >
-          {name.trim().charAt(0).toUpperCase() || '?'}
-        </span>
-        <div className="min-w-0">
-          <h1 className="heading truncate text-3xl">{name.trim() || 'Tu perfil'}</h1>
+        <h1 className="sr-only">Tu perfil</h1>
+        <Avatar key={photo} photo={photo} name={name} score={week.average} />
+        <div className="min-w-0 flex-1">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={40}
+            aria-label="Tu nombre"
+            autoComplete="given-name"
+            placeholder="Escribe tu nombre"
+            className="heading w-full max-w-md truncate border-b border-line bg-transparent text-3xl placeholder:text-muted hover:border-fg"
+          />
           <p className="text-muted">
-            {name.trim() ? (
-              total === 0 ? 'Aún no escribes ningún día' : `${total} ${total === 1 ? 'día escrito' : 'días escritos'}`
-            ) : (
-              <Link to="/ajustes" className="underline">Agrega tu nombre</Link>
-            )}
+            {total === 0 ? 'Aún no escribes ningún día' : `${total} ${total === 1 ? 'día escrito' : 'días escritos'}`}
           </p>
         </div>
       </header>
+
+      {ready && !email && <Account />}
 
       {newSummary && (
         <Link
@@ -109,6 +114,12 @@ export default function ProfilePage() {
           )}
         </Section>
       </div>
+
+      {email && (
+        <Section title="Tu cuenta">
+          <Account />
+        </Section>
+      )}
     </div>
   )
 }

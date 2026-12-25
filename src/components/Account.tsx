@@ -47,7 +47,7 @@ export const Account = () => {
           <Button disabled={busy} onClick={() => void attempt(signIn)}>Continuar con Google</Button>
         </>
       )}
-      <p role="status" className="mt-4 font-semibold">
+      <p role="status" className="mt-4 font-semibold empty:hidden">
         {failed
           ? 'No se pudo conectar. Inténtalo de nuevo.'
           : loginFailed && !email && 'No se pudo entrar con Google. Inténtalo de nuevo.'}
