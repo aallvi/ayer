@@ -20,12 +20,11 @@ interface SyncState {
   email: string | null
   /** Foto de la cuenta de Google. */
   photo: string | null
-  status: 'idle' | 'syncing' | 'error'
   /** Google devolvió un error o el usuario canceló. */
   loginFailed: boolean
 }
 export const useSync = create<SyncState>(() => ({
-  ready: false, email: null, photo: null, status: 'idle', loginFailed: false,
+  ready: false, email: null, photo: null, loginFailed: false,
 }))
 
 const PAGE = 500
@@ -95,22 +94,19 @@ const run = async (full: boolean): Promise<boolean> => {
   const { owner, reset } = useStore.getState()
   if (owner && owner !== uid) reset()
   useStore.setState({ owner: uid })
-  useSync.setState({ status: 'syncing' })
   try {
     await syncProfile(uid)
     await syncEntries(uid, full)
-    useSync.setState({ status: 'idle' })
     return true
   } catch (error) {
     console.error('No se pudo sincronizar', error)
-    useSync.setState({ status: 'error' })
     return false
   }
 }
 
 // Una a la vez, en orden.
 let queue: Promise<boolean> = Promise.resolve(true)
-export const sync = (full = true) => (queue = queue.then(() => run(full)))
+const sync = (full = true) => (queue = queue.then(() => run(full)))
 
 let timer: ReturnType<typeof setTimeout> | undefined
 useStore.subscribe((s, prev) => {
