@@ -134,7 +134,7 @@ document.addEventListener('visibilitychange', () => {
 export const signIn = async () => {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${window.location.origin}/ajustes` },
+    options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}ajustes` },
   })
   if (error) throw error
 }

@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  base: '/ayer/', // GitHub Pages sirve la app en /ayer/
   plugins: [
     react(),
     tailwindcss(),
@@ -16,7 +17,7 @@ export default defineConfig({
         short_name: 'Ayer',
         description: 'Escribe qué hiciste cada día, ponle nota y no lo olvides.',
         lang: 'es',
-        start_url: '/',
+        start_url: '/ayer/',
         display: 'standalone',
         background_color: '#eef1f8',
         theme_color: '#14183d',
