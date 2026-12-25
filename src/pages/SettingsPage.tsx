@@ -1,6 +1,5 @@
-import { useState } from 'react'
 import { Account } from '../components/Account'
-import { Button, Section } from '../components/ui'
+import { Section } from '../components/ui'
 import { useStore, type Theme } from '../store'
 
 const THEMES: { value: Theme; label: string }[] = [
@@ -10,15 +9,7 @@ const THEMES: { value: Theme; label: string }[] = [
 ]
 
 export default function SettingsPage() {
-  const { name, theme, entries, setName, setTheme, clearEntries } = useStore()
-  const [message, setMessage] = useState('')
-  const total = Object.keys(entries).length
-
-  const clear = () => {
-    if (!confirm(`¿Borrar tus ${total} días? No se puede deshacer.`)) return
-    clearEntries()
-    setMessage('Se borraron todos tus días.')
-  }
+  const { name, theme, setName, setTheme } = useStore()
 
   return (
     <div className="mx-auto max-w-2xl space-y-10">
@@ -52,15 +43,6 @@ export default function SettingsPage() {
 
       <Section title="Tu cuenta">
         <Account />
-      </Section>
-
-      <Section title="Tus datos">
-        <p className="mb-4 max-w-prose text-muted">
-          Sin cuenta, tus días viven solo en este navegador y los pierdes si borras sus datos. «Borrar
-          todo» los borra además de tu cuenta.
-        </p>
-        <Button variant="secondary" onClick={clear} disabled={!total}>Borrar todo</Button>
-        <p role="status" className="mt-4 font-semibold">{message}</p>
       </Section>
     </div>
   )
