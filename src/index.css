@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #eef1f8;
+  --surface: #ffffff;
+  --fg: #14183d;
+  --muted: #565c80;
+  --line: #d3d9e8;
+
+  --score-1: #b3202c;
+  --score-2: #cf3b44;
+  --score-3: #e8737a;
+  --score-4: #d9a0c0;
+  --score-5: #8fb4ee;
+  --score-6: #6fa8e8;
+  --score-7: #7fcdc8;
+  --score-8: #74d3a4;
+  --score-9: #46c27e;
+  --score-10: #1fa85a;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #11142f;
+  --surface: #1d2149;
+  --fg: #eef1f8;
+  --muted: #a9b0d3;
+  --line: #353b6b;
+}
+
+@theme inline {
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled), label:has(input) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+  label:has(input:focus-visible) { outline: 3px solid var(--fg); outline-offset: 2px; z-index: 1; }
+}
+
+/* Número de calendario: Archivo angosta y pesada */
+@utility numeral {
+  font-stretch: 68%;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+@utility heading {
+  font-stretch: 88%;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Hoja de taco: borde superior perforado */
+@utility leaf {
+  mask: radial-gradient(circle at 50% 0, #0000 5px, #000 5.5px) 50% 0 / 20px 100% repeat-x;
+  transition: background-color 250ms, color 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

@@ -1,0 +1,63 @@
+import { useEffect } from 'react'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
+import { CalendarIcon, GearIcon, PenIcon, UserIcon } from './components/icons'
+import { useTheme } from './hooks'
+import CalendarPage from './pages/CalendarPage'
+import DayPage from './pages/DayPage'
+import ProfilePage from './pages/ProfilePage'
+import SettingsPage from './pages/SettingsPage'
+import WeekPage from './pages/WeekPage'
+
+const TABS = [
+  { to: '/', label: 'Perfil', Icon: UserIcon },
+  { to: '/dia', label: 'Escribir', Icon: PenIcon },
+  { to: '/calendario', label: 'Calendario', Icon: CalendarIcon },
+  { to: '/ajustes', label: 'Ajustes', Icon: GearIcon },
+]
+
+export default function App() {
+  useTheme()
+  const { pathname } = useLocation()
+  const section = pathname.split('/')[1]
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [section])
+
+  return (
+    <div className="min-h-dvh pb-28 md:pb-12 md:pt-20">
+      <main className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6">
+        <Routes>
+          <Route path="/" element={<ProfilePage />} />
+          <Route path="/dia/:date?" element={<DayPage />} />
+          <Route path="/calendario" element={<CalendarPage />} />
+          <Route path="/semana/:monday" element={<WeekPage />} />
+          <Route path="/ajustes" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <nav
+        aria-label="Principal"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:bottom-auto md:top-0 md:border-b md:border-t-0"
+      >
+        <ul className="mx-auto flex max-w-5xl md:gap-2 md:px-6">
+          {TABS.map(({ to, label, Icon }) => (
+            <li key={to} className="flex-1 md:flex-none">
+              <NavLink
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) =>
+                  `flex flex-col items-center gap-1 py-2.5 text-xs md:flex-row md:gap-2 md:px-3 md:py-4 md:text-sm ${
+                    isActive ? 'font-bold text-fg' : 'text-muted hover:text-fg'
+                  }`
+                }
+              >
+                <Icon />
+                {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  )
+}
