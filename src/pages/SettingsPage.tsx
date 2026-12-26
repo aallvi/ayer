@@ -1,4 +1,6 @@
+import { Reminders } from '../components/Reminders'
 import { Section } from '../components/ui'
+import { isNative } from '../native'
 import { useStore, type Theme } from '../store'
 
 const THEMES: { value: Theme; label: string }[] = [
@@ -27,6 +29,16 @@ export default function SettingsPage() {
           ))}
         </div>
       </Section>
+
+      {isNative && (
+        <Section title="Notificaciones">
+          <Reminders />
+        </Section>
+      )}
+
+      <a href={`${import.meta.env.BASE_URL}privacidad.html`} className="inline-block py-2 text-muted underline hover:text-fg">
+        Privacidad
+      </a>
     </div>
   )
 }

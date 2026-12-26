@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { signIn, signOut, useSync } from '../sync'
+import { deleteAccount, signIn, signOut, useSync } from '../sync'
 import { Button } from './ui'
 
 export const Account = () => {
@@ -24,9 +24,17 @@ export const Account = () => {
       {email ? (
         <>
           <p className="mb-4 font-semibold">{email}</p>
-          <Button variant="secondary" disabled={busy} onClick={() => void attempt(signOut)}>
-            Cerrar sesión
-          </Button>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button variant="secondary" disabled={busy} onClick={() => void attempt(signOut)}>
+              Cerrar sesión
+            </Button>
+            <button
+              type="button" disabled={busy} onClick={() => void attempt(deleteAccount)}
+              className="py-3 text-muted underline hover:text-fg disabled:opacity-40"
+            >
+              Eliminar cuenta
+            </button>
+          </div>
         </>
       ) : (
         <>

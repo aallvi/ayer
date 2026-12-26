@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Privacidad en Ayer</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        max-width: 40rem; margin: 0 auto; font: 1.0625rem/1.6 system-ui, sans-serif;
+        padding: calc(2rem + var(--safe-area-inset-top, env(safe-area-inset-top))) 1.25rem 4rem;
+        background: light-dark(#eef1f8, #11142f); color: light-dark(#14183d, #eef1f8);
+      }
+      h1, h2 { line-height: 1.2; }
+      h2 { margin-top: 2.25rem; }
+      a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <p><a href="./">Volver a Ayer</a></p>
+    <h1>Privacidad en Ayer</h1>
+    <p>Vigente desde el 26 de diciembre de 2026.</p>
+
+    <h2>Qué guarda la app</h2>
+    <ul>
+      <li>Lo que escribes: el texto de cada día, su nota y lo que sentiste.</li>
+      <li>El nombre que pones en tu perfil.</li>
+      <li>Si entras con Google: tu correo, tu nombre y la dirección de tu foto de perfil.</li>
+    </ul>
+
+    <h2>Dónde se guarda</h2>
+    <p>
+      Sin cuenta, tus días se guardan en tu dispositivo y no los recibimos. Si tu teléfono hace copias
+      de seguridad de sus aplicaciones, pueden incluir estos datos.
+    </p>
+    <p>
+      Si entras con Google, se guardan además en Supabase, el servicio que usamos como base de datos,
+      para verlos en todos tus dispositivos. Viajan cifrados y cada cuenta solo puede leer sus propios
+      días. No están cifrados de extremo a extremo: quien administra la app podría acceder a ellos
+      técnicamente.
+    </p>
+
+    <h2>Para qué se usan</h2>
+    <p>
+      Solo para que la app funcione. No hay publicidad ni herramientas de seguimiento, y tus datos no
+      se venden. Los recordatorios se programan en tu propio teléfono.
+    </p>
+
+    <h2 id="eliminar">Eliminar tu cuenta y tus datos</h2>
+    <ol>
+      <li>Abre Ayer en el teléfono o en <a href="https://aallvi.github.io/ayer/">aallvi.github.io/ayer</a> y entra con Google.</li>
+      <li>En Perfil, baja hasta «Tu cuenta» y elige «Eliminar cuenta».</li>
+    </ol>
+    <p>
+      Se borran de inmediato tu cuenta, tu nombre y todos tus días de la base de datos y de ese
+      dispositivo. Las copias de seguridad y los registros técnicos del proveedor pueden conservarlos
+      por un tiempo limitado. Para borrar un solo día, ábrelo y elige «Borrar día».
+    </p>
+    <p>Si no usas cuenta, borra los datos de la aplicación o desinstálala.</p>
+
+    <h2>Contacto</h2>
+    <p>
+      Escribe en <a href="https://github.com/aallvi/ayer/issues">github.com/aallvi/ayer/issues</a>. Es un
+      sitio público: no incluyas datos personales ni lo que escribes en tu diario.
+    </p>
+  </body>
+</html>

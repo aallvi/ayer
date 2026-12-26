@@ -1,3 +1,4 @@
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { toISO } from './lib/dates'
 import { useStore } from './store'
@@ -27,6 +28,8 @@ export const useTheme = () => {
       document
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute('content', dark ? '#11142f' : '#eef1f8')
+      if (Capacitor.isNativePlatform())
+        void SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light })
     }
     apply()
     media.addEventListener('change', apply)

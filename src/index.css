@@ -4,6 +4,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* En Android las entrega Capacitor; en la web, el navegador. */
+  --inset-top: var(--safe-area-inset-top, env(safe-area-inset-top));
+  --inset-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom));
+
   --bg: #eef1f8;
   --surface: #ffffff;
   --fg: #14183d;

@@ -3,12 +3,15 @@ import { persist } from 'zustand/middleware'
 import type { ISODate } from './lib/dates'
 import { isEmpty, type Entries, type Entry } from './lib/entries'
 import type { Dirty } from './lib/merge'
+import type { Reminder } from './lib/reminders'
 
 export type Theme = 'system' | 'light' | 'dark'
 
 interface State {
   name: string
   theme: Theme
+  /** Recordatorios activos en este teléfono. */
+  reminders: Record<Reminder, boolean>
   entries: Entries
   /** Lunes del último resumen semanal que el usuario abrió. */
   lastSeenWeek: ISODate | null
@@ -19,6 +22,7 @@ interface State {
   owner: string | null
   setName: (name: string) => void
   setTheme: (theme: Theme) => void
+  setReminder: (reminder: Reminder, on: boolean) => void
   updateEntry: (date: ISODate, patch: Partial<Omit<Entry, 'updatedAt'>>) => void
   removeEntry: (date: ISODate) => void
   markWeekSeen: (monday: ISODate) => void
@@ -45,8 +49,11 @@ export const useStore = create<State>()(
     (set) => ({
       ...EMPTY,
       theme: 'system',
+      reminders: { night: true, morning: false },
       setName: (name) => set({ name, nameDirty: Date.now() }),
       setTheme: (theme) => set({ theme }),
+      setReminder: (reminder, on) =>
+        set(({ reminders }) => ({ reminders: { ...reminders, [reminder]: on } })),
       updateEntry: (date, patch) =>
         set(({ entries, dirty }) => {
           const now = Date.now()

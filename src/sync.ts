@@ -1,3 +1,5 @@
+import { Browser } from '@capacitor/browser'
+import { Capacitor } from '@capacitor/core'
 import { createClient } from '@supabase/supabase-js'
 import { create } from 'zustand'
 import type { ISODate } from './lib/dates'
@@ -26,6 +28,9 @@ interface SyncState {
 export const useSync = create<SyncState>(() => ({
   ready: false, email: null, photo: null, loginFailed: false,
 }))
+
+// Debe estar en AndroidManifest.xml y en las Redirect URLs de Supabase.
+const NATIVE_RETURN = 'io.github.aallvi.ayer://login'
 
 const PAGE = 500
 let userId: string | null = null
@@ -144,11 +149,26 @@ document.addEventListener('visibilitychange', () => {
 
 /** Lleva a Google y vuelve a la app; la primera vez la cuenta se crea sola. */
 export const signIn = async () => {
-  const { error } = await supabase.auth.signInWithOAuth({
+  useSync.setState({ loginFailed: false })
+  const native = Capacitor.isNativePlatform()
+  const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}ajustes` },
+    options: {
+      redirectTo: native ? NATIVE_RETURN : `${window.location.origin}${import.meta.env.BASE_URL}ajustes`,
+      skipBrowserRedirect: native,
+    },
   })
   if (error) throw error
+  // Google no permite entrar dentro de una app: se abre en el navegador del teléfono.
+  if (native && data.url) await Browser.open({ url: data.url })
+}
+
+/** Android abre la app con este enlace al terminar en Google. */
+export const finishSignIn = async (url: string) => {
+  if (!url.startsWith(NATIVE_RETURN)) return
+  const code = new URL(url).searchParams.get('code')
+  const { error } = code ? await supabase.auth.exchangeCodeForSession(code) : { error: true }
+  if (error) useSync.setState({ loginFailed: true })
 }
 
 /** Cierra sesión y quita los días de este dispositivo; siguen en la nube. */
@@ -161,4 +181,16 @@ export const signOut = async () => {
   if (error) throw error
   userId = null
   useStore.getState().reset()
+}
+
+/** Borra la cuenta y todos los días, en la nube y en este dispositivo. */
+export const deleteAccount = async () => {
+  if (!confirm('Se borrarán tu cuenta y todos tus días, en la nube y en este dispositivo. No se puede deshacer. ¿Eliminar cuenta?')) return
+  clearTimeout(timer)
+  await queue
+  await supabase.rpc('delete_account').throwOnError()
+  userId = null
+  useStore.getState().reset()
+  const { error } = await supabase.auth.signOut({ scope: 'local' })
+  if (error) throw error
 }

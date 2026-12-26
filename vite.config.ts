@@ -3,12 +3,15 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
-  base: '/ayer/', // GitHub Pages sirve la app en /ayer/
+// `--mode android` arma los archivos que van dentro de la app.
+export default defineConfig(({ mode }) => ({
+  base: mode === 'android' ? '/' : '/ayer/', // GitHub Pages sirve la app en /ayer/
+  build: { outDir: mode === 'android' ? 'dist-android' : 'dist' },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
+      disable: mode === 'android',
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
@@ -29,4 +32,4 @@ export default defineConfig({
       },
     }),
   ],
-})
+}))
